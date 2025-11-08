@@ -1,0 +1,138 @@
+Docker: 
+
+Images: These are like an operating system and to run these images we need containers.
+
+Containers: These act like an empty machine in which we can run images. Also, all containers are isolated to each other. An image can be used in all container but in each container data would be different with respect to each other.
+
+Command 1: Docker run -it Ubuntu
+This command will create an image of ubuntu(This will be fetched from docker hub) and create an isolated container which contains this image. So, If we'll run that command twice then it will create 2 different isolated containers which contains that ubuntu image(OS). Also, that -it will open it in interactive mode which will provide shell to that container.
+Also, when we run a service for the first time in docker then it will first download it from docker hub and create a image of it. After that whenever we run that service again then it will use service from images which is created already.
+
+We can create our own custom image also in which we can have multiple services such as node, redis, mongodb etc. With that, all others can run it in their local machine not container.
+
+Command 1.1: Docker run -it --name myContainer
+This command will set the name of our container as myContainer else it will give any random name to our container.
+
+Command 2: Docker container ls
+It will list out all the containers which are currently in running state.
+
+Command 3: Docker container ls -a
+It will list out all the containers.
+
+Command 4: Docker start DockerContainerName
+It will start the existing container.
+
+Command 5: Docker stop DockerContainerName
+It will stop the running Docker container.
+
+command 5.1: Docker rm DockerContainerName
+It will delete that container.
+
+Command 6: Docker exec DockerContainerName commandName
+It will execute the written command for that particular container. Command such as ls, mkdir etc.
+
+Command 7: Docker exec -it DockerContainerName bash/sh
+It will attach the shell(Docker' Terminal) for that container in our local command prompt. So, (-it) will open the interactive shell. So, now we can run any command for that container without using docker word. For Ex: cd, ls, mkdir etc. we can directly use them.
+
+Command 8: Docker images/Docker image ls
+It will list out all the images we have in our environment.
+
+Port Mapping: In this, we map the application's running port of our container to map with our local env port.
+
+Command 9: Docker run -it -p portNumber(local env where we want to expose Host Port):portNumber(application's port which is present inside application code) packageName(application's name in DockerHub)
+It will pull the application from docker and create an image if not present already, and initialize a container which contains that application, and map the application's port number to our local env port number which we can use in our env to test the application. Also, doing port mapping is necessary as without it, we won't be able to run application.
+
+Command 10: Docker run -it -p PortNumber(local env where we want to expose Host Port):portNumber(app's port) -e API_key(key):102(value) -e DB_PORT(key): 2154(value) packageName(app's name in DockerHub)
+It will initialize a container which contains that application, and map the application's port number to our local env port number which we can use in our env. Along with that, we have defined the environment variables which are used inside the application.
+
+Dockerization: We can dockerize our application in the form of image. So, we can do this by create a Dockerfile. Inside Dockerfile, we have to provide the details to install ubuntu, nodejs and also specify the configuration steps for package.js, server.js, etc.
+
+Command 11: docker build -t ImageName .
+It will create a docker image for our application in which we have provided the Dockerfile. So, we have compressed our application in the form of image which later on can be used inside containers. 
+Also, -t represents tag name for our image. Also, we have to provide the path for our application and (.) represent that we are using current path.
+Also, we have to use this command in vscode when Dockerfile get ready to be execute.
+
+Command 11: docker push imageName
+It will update the changes done in our local machine to that imageName.
+
+Docker Compose: If we want to use multiple services(running on different ports) such as nodejs, redis, postgres from dockerhub to our custom image. So, we could have to make multiple containers for each service. So for creating an image which contains multiple containers running on different ports, we use docker compose.
+Also, it is mostly used in opensource contribution.
+
+Command 12: docker compose up
+It will compose multiple services running on different ports to a single container.
+
+Command 13: docker compose down
+It will stop the current running container.
+
+Command 14: docker compose up -d
+It will compose multiple services running to single container in background. So sthat we can use vscode terminal for different purposes also. If we have to turn down it then we can use docker compose down command.
+
+Networking in Docker:
+
+1) Bridge: It is the default network driver. If we don't specify a driver, this is the type of network we are creating. Bridge networks are commonly used when your application runs in a container that needs to communicate with other containers on the same host.
+So, it acts like a bridge between our Host Machine and docker which allows internet connectivity to our docker containers through bridge.
+
+Command 15: docker network inspect bridge(Driver name such as bridge, host, or custom driver)
+It will list out all the containers which are connected with the current network.
+
+Command 16: docker network ls
+It will list out all the drivers available in our machine. By default, there are 3 drivers available: Bridge, Host, None.
+
+2) Host: Remove network isolation between the container and the Docker host, and use the host's networking directly.
+
+Command 17: docker run -it --network=host busybox
+It will change the network driver from Bridge(By default) to Host. So by that, container is now directly connect with host machine. So, now we don't have to provide port mapping to our container to run the application, we can run it to application port.
+
+3) None: It completely isolate a container from the host and other containers.
+
+Command 18: docker run -it --network=none busybox
+It will change the network driver from Bridge(By default) to None. So, container is now isolated from host and other containers too.
+
+Also, we can create our own custom networks also. So, advantage of using custom network is that we can create multiple containers on that custom network and communicate among these containers without exposing them to the public networks.
+Advantages of using custom networks: 
+a) Docker automatically sets up a DNS service for custom networks, enabling easier communication without needing to hard-code IP addresses.
+b) Custom networks isolate groups of containers from others by default. So, containers not attached to a specific custom network cannot communicate with those that are.
+c) Multiple applications (e.g., frontend, backend, DB) can run in parallel using different custom networks without interfering with one another. 
+
+Command 19: docker network create -d bridge Nintendo
+It will create a custom network in our Host machine whose driver type is bridge which is named as Nintendo.
+
+Volume Mounting:
+When we create a container then there is some memory assigned to it. So, if create any file(index.js) inside it and if we delete that container then all the data inside it will also gone with that. So, to prevent it we use volume mounting.
+
+Command 20: docker run -it -v /c/Users/HP/Desktop(path of folder of host machine):/home/abc(path of container where we want to mount the host machine folder) ubuntu
+It will mount the folder of host machine to the container specified path. Now, if we create any file and folder inside abc container or inside that folder in host machine then changes reflect on both container and host machine, so even if we delete that container then file and folders which were there in container are also available in that folder of host machine which we mounted over container.
+
+Command 21: docker volume create my_custom_volume
+It will create a custom volume for our host machine. Now we don't have to explicitly define the path in docker command.
+
+Command 21.1: docker run -it -v volume1:/home/abc node.js
+It will mount the custom volume which is volume1 in the specified path of container.
+
+Command 22: docker volume ls
+It will list all the volumes presents in host machine.
+
+Command 23: docker volume rm my_custom_volume
+It will remove my_custom_volume from the host machine, but before it we have to remove the container which is using my_custom_volume then only we can remove that volume.
+
+Command 23.1: docker volume prune
+This deletes all volumes from the host machine which are not used by any container.
+
+Command 24: docker volume inspect my_custom_volume
+It will provide the details of my_custom_volume.
+
+
+Efficient Caching in Layers:
+When we are building image of our application then we run a command as docker build -t custom_app_name . then all the layers of dockerfile start processing. So, let's say we again run that command then what will happen is that all the layers which were processed previously, will get cached and this process happen quickly, system will only take processing time on the layers which are newly introduced in dockerfile. Also, system will process all the layers below the layer where modification happened. So, we have to provide the layering of our application in dockerfile in a way that dependencies and files are placed in manner that doesn't need to process again and again if we update something in our code and run build command.
+Also, when we add files in dockerfile such as (COPY index.js index.js), but we have a lot of files in our application, so instead we can do (COPY . .), so it will add all files present in our codebase, but it will add package.json and files which we want to add manually so for that we can create .dockerignore file and specify which all files should be exclude from (Copy . .).
+Now, we should not expose our all files directly. So, we can do (WORKDIR/App) placed above the layers which contains files in dockerfile. So, now if we use container of that image then we directly reach to App folder in container. So, layers below (WORKDIR/App) layer comes under (WORKDIR/App).
+
+
+Docker Multi-Stage Builds:
+This method is required if we have files which are required during compilation only and we don't want it further it after compilation phase, so can remove it after compilation. So, we can divide our dockerfile layers in into multiple stages where we'll first only compile and then after it, we'll only take files which are required in next stage. So, this method improve speed, space and is considered very efficient.
+
+
+Note: We should always use slim/Apline based images instead of Ubuntu, as ubuntu always installs everything such as curl, bash, vim etc. which might not required for running our application, so we can manually get it as required.
+
+Why there is a need of docker compose?
+If we don't use docker compose, then we have clone repo from GitHub then we have install all the packages such as node, mongodb, redis etc which would be required to run application in our local host, but we just have to clone GitHub repo and setup env variables as provided by repo owner in our local machine and then just have to do docker compose up and we can use production level application in our local machine. Also, docker provides the isolation as docker runs in it over containers, provides fully isolation from our OS. Docker matches production environment closely. Docker provide consistent container behaviour, unlike of Mongo which behaves differently on Windows and Linux.
